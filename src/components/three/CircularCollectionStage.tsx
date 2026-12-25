@@ -600,8 +600,8 @@ const OrbitAndInspectScene: React.FC<Omit<CircularCollectionStageProps, 'isVisib
       <pointLight ref={rimLeftRef} position={[-3.8, 0.5, -2.0]} intensity={2.4} distance={12} color={palette.rim} />
       <pointLight ref={rimRightRef} position={[3.8, 0.3, -2.0]} intensity={2.0} distance={12} color={palette.secondary} />
 
-      {/* Restrained Studio Softboxes for Clean Metallic Can Reflections Without Blowing Out the Deck */}
-      <Environment resolution={512} frames={1}>
+      {/* Restrained Studio Softboxes (128 on mobile, 512 on desktop) */}
+      <Environment resolution={isMobile ? 128 : 512} frames={1}>
         <color attach="background" args={['#030303']} />
         <Lightformer
           form="rect"
@@ -654,9 +654,9 @@ const OrbitAndInspectScene: React.FC<Omit<CircularCollectionStageProps, 'isVisib
             penumbra={0.95}
             intensity={24}
             color="#f1f5ff"
-            castShadow
-            shadow-mapSize-width={2048}
-            shadow-mapSize-height={2048}
+            castShadow={!isMobile}
+            shadow-mapSize-width={isMobile ? 512 : 2048}
+            shadow-mapSize-height={isMobile ? 512 : 2048}
           />
           <spotLight position={[2.2, 5.2, -0.4]} angle={0.48} penumbra={0.95} intensity={24} color="#f1f5ff" />
         </>
@@ -813,10 +813,13 @@ const OrbitAndInspectScene: React.FC<Omit<CircularCollectionStageProps, 'isVisib
         </group>
       )}
 
-      <EffectComposer multisampling={4}>
-        <Bloom mipmapBlur intensity={0.08} luminanceThreshold={1.05} luminanceSmoothing={0.25} />
-        <Vignette offset={0.28} darkness={0.36} />
-      </EffectComposer>
+      {/* Disable heavy multisampled EffectComposer/Bloom on mobile GPUs for silky 60 FPS */}
+      {!isMobile && (
+        <EffectComposer multisampling={4}>
+          <Bloom mipmapBlur intensity={0.08} luminanceThreshold={1.05} luminanceSmoothing={0.25} />
+          <Vignette offset={0.28} darkness={0.36} />
+        </EffectComposer>
+      )}
     </>
   );
 };
@@ -825,11 +828,15 @@ export const CircularCollectionStage: React.FC<CircularCollectionStageProps> = (
   isVisible,
   ...props
 }) => {
+  const isMobileViewport =
+    typeof window !== 'undefined' &&
+    (window.innerWidth < 768 || window.matchMedia?.('(pointer: coarse)').matches);
+
   return (
     <Canvas
       frameloop={isVisible ? 'always' : 'demand'}
-      shadows
-      dpr={[1, 2.5]}
+      shadows={!isMobileViewport}
+      dpr={isMobileViewport ? [1, 1.35] : [1, 2.5]}
       camera={{ position: [0, 1.56, 7.45], fov: 32, near: 0.1, far: 35 }}
       gl={{
         antialias: true,
