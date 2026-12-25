@@ -192,8 +192,8 @@ const OrbitAndInspectScene: React.FC<Omit<CircularCollectionStageProps, 'isVisib
   const isMobile = size.width < 640;
   const isTablet = size.width >= 640 && size.width < 1024;
 
-  const radiusX = isMobile ? 1.85 : isTablet ? 2.45 : 2.95;
-  const radiusZ = isMobile ? 1.72 : isTablet ? 1.90 : 2.08;
+  const radiusX = isMobile ? 1.62 : isTablet ? 2.45 : 2.95;
+  const radiusZ = isMobile ? 1.58 : isTablet ? 1.90 : 2.08;
 
   // Preload all 13 high-res textures + 3 GLBs cleanly into shared GPU cache
   useEffect(() => {
@@ -564,9 +564,9 @@ const OrbitAndInspectScene: React.FC<Omit<CircularCollectionStageProps, 'isVisib
       );
       camLookAt.set(0, -0.02, 0);
     } else {
-      // Pulled-back slightly elevated camera framing the ENTIRE platform + sidewall + LEDs + halo
-      const orbitCamY = isMobile ? 1.85 : isTablet ? 1.72 : 1.56;
-      const orbitCamZ = isMobile ? 8.95 : isTablet ? 8.15 : 7.45;
+      // Pulled-back slightly elevated camera framing the ENTIRE platform + sidewall + LEDs on mobile/tablet/desktop
+      const orbitCamY = isMobile ? 2.05 : isTablet ? 1.72 : 1.56;
+      const orbitCamZ = isMobile ? 10.6 : isTablet ? 8.4 : 7.45;
       camTargetPos.set(mx * 0.12, orbitCamY + my * 0.06, orbitCamZ);
       camLookAt.set(0, -0.22, ORBIT_CENTER_Z);
     }

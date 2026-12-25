@@ -330,7 +330,7 @@ export const CircularShowcaseSection: React.FC<CircularShowcaseSectionProps> = (
                     playSoftClick();
                     rotateOrbitToIndex(displayIndex - 1);
                   }}
-                  className="absolute left-4 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/55 text-white backdrop-blur-md transition hover:border-white/70 hover:bg-black/80"
+                  className="absolute left-2 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/55 text-white backdrop-blur-md transition hover:border-white/70 hover:bg-black/80 sm:left-4 sm:h-10 sm:w-10"
                 >
                   <ArrowLeft className="h-4 w-4" />
                 </button>
@@ -342,7 +342,7 @@ export const CircularShowcaseSection: React.FC<CircularShowcaseSectionProps> = (
                     playSoftClick();
                     rotateOrbitToIndex(displayIndex + 1);
                   }}
-                  className="absolute right-4 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/55 text-white backdrop-blur-md transition hover:border-white/70 hover:bg-black/80"
+                  className="absolute right-2 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/55 text-white backdrop-blur-md transition hover:border-white/70 hover:bg-black/80 sm:right-4 sm:h-10 sm:w-10"
                 >
                   <ArrowRight className="h-4 w-4" />
                 </button>

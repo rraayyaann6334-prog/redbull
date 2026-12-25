@@ -85,7 +85,7 @@ export const RacingPage: React.FC<RacingPageProps> = ({ onBackHome }) => {
       {/* 1. FULL-WIDTH CINEMATIC F1 VIDEO HERO (with original audio + sound toggle) */}
       <section
         ref={heroSectionRef}
-        className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-black px-6 pb-12 pt-28 sm:px-10"
+        className="relative flex min-h-[78svh] w-full flex-col justify-between overflow-hidden bg-black px-4 pb-8 pt-24 sm:min-h-screen sm:px-10 sm:pb-12 sm:pt-28"
       >
         <video
           ref={videoRef}
@@ -150,7 +150,7 @@ export const RacingPage: React.FC<RacingPageProps> = ({ onBackHome }) => {
             <span className="font-mono text-[11px] uppercase tracking-[0.28em] text-[#E31837]">
               F1 RACING
             </span>
-            <h1 className="mt-3 font-display text-5xl uppercase leading-[0.9] tracking-tight text-white sm:text-7xl lg:text-8xl">
+            <h1 className="mt-3 font-display text-4xl uppercase leading-[0.9] tracking-tight text-white sm:text-7xl lg:text-8xl">
               ENGINEERED TO
               <span className="block text-[#E31837]">DEFY LIMITS.</span>
             </h1>
@@ -170,7 +170,7 @@ export const RacingPage: React.FC<RacingPageProps> = ({ onBackHome }) => {
           </div>
         </motion.div>
 
-        <div className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between font-mono text-[10px] uppercase tracking-[0.22em] text-white/65">
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-white/65 sm:flex-row sm:items-center sm:tracking-[0.22em]">
           <span>ORACLE RED BULL RACING</span>
           <span>
             {isPlayingWithSound
