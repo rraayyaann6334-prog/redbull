@@ -19,23 +19,31 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ reducedMotion }) => {
     const video = videoRef.current;
     if (!container || !video) return;
 
-    // Never autoplay — always keep video paused and driven strictly by scroll position
+    // Never autoplay — always paused and driven exclusively by scroll position
     video.pause();
     video.defaultMuted = true;
     video.muted = true;
     video.playsInline = true;
 
     let rafId = 0;
+    let lastTs = performance.now();
     let targetTime = 0;
     let smoothTime = 0;
     let duration = 0;
+    let isSeeking = false;
+    let lastSeekTime = -1;
 
     const handleLoadedMetadata = () => {
       duration = Number.isFinite(video.duration) ? video.duration : 0;
       video.pause();
       if (duration > 0) {
+        lastSeekTime = 0;
         video.currentTime = 0;
       }
+    };
+
+    const handleSeeked = () => {
+      isSeeking = false;
     };
 
     const handleError = () => {
@@ -47,6 +55,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ reducedMotion }) => {
     } else {
       video.addEventListener('loadedmetadata', handleLoadedMetadata);
     }
+    video.addEventListener('seeked', handleSeeked);
     video.addEventListener('error', handleError);
 
     const updateTargetFromScroll = () => {
@@ -54,18 +63,28 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ reducedMotion }) => {
       const rect = container.getBoundingClientRect();
       const scrollable = Math.max(1, container.offsetHeight - window.innerHeight);
       const rawProgress = -rect.top / scrollable;
-      const clamped = Math.max(0, Math.min(1, rawProgress));
-      targetTime = clamped * duration;
+      targetTime = Math.max(0, Math.min(1, rawProgress)) * duration;
     };
 
-    const tick = () => {
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+      lastTs = now;
+
       updateTargetFromScroll();
+
       if (duration > 0) {
-        smoothTime += (targetTime - smoothTime) * 0.14;
-        if (Math.abs(video.currentTime - smoothTime) > 0.015) {
+        // Frame-rate-independent exponential smoothing (feels identical on 60Hz and 120Hz)
+        const alpha = 1 - Math.exp(-12 * dt);
+        smoothTime += (targetTime - smoothTime) * alpha;
+
+        // Only seek when decoder is idle and frame delta is meaningful (eliminates stutter)
+        if (!isSeeking && Math.abs(smoothTime - lastSeekTime) > 0.012) {
+          isSeeking = true;
+          lastSeekTime = smoothTime;
           video.currentTime = smoothTime;
         }
       }
+
       rafId = window.requestAnimationFrame(tick);
     };
 
@@ -78,6 +97,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ reducedMotion }) => {
       window.removeEventListener('scroll', updateTargetFromScroll);
       window.removeEventListener('resize', updateTargetFromScroll);
       video.removeEventListener('loadedmetadata', handleLoadedMetadata);
+      video.removeEventListener('seeked', handleSeeked);
       video.removeEventListener('error', handleError);
     };
   }, [reducedMotion, videoFailed]);
@@ -121,7 +141,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ reducedMotion }) => {
               disableRemotePlayback
               controlsList="nodownload noplaybackrate noremoteplayback"
               aria-label="Red Bull Energy Drink scroll-controlled 15-second product animation"
-              className="block h-full w-full select-none bg-[#010f40] object-contain object-center"
+              className="block h-full w-full select-none bg-[#010f40] object-contain object-center will-change-transform"
+              style={{ transform: 'translateZ(0)' }}
             />
           )}
         </div>
