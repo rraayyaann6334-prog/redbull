@@ -13,6 +13,7 @@ import { RetroHistorySection } from './components/sections/RetroHistorySection';
 import { CultureSection } from './components/sections/CultureSection';
 import { AboutFooterSection } from './components/sections/AboutFooterSection';
 import { CustomCursor } from './components/common/CustomCursor';
+import { ScrollDebugHUD } from './components/common/ScrollDebugHUD';
 import { CartProvider, useCart } from './context/CartContext';
 import { CartDrawer } from './components/modals/CartDrawer';
 import { ProductCategory, RedBullProduct, RegionCode } from './types/redbull';
@@ -72,28 +73,53 @@ function AppContent() {
   }, []);
 
   useEffect(() => {
-    const lenis = new Lenis({
-      duration: reducedMotion ? 0.1 : 1.45,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: !reducedMotion,
-      wheelMultiplier: 0.8,
-      touchMultiplier: 1.1,
-    });
-    lenisRef.current = lenis;
+    const isMobileTouch =
+      window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768;
 
-    const onLenisScroll = ({ scroll }: { scroll: number }) => {
-      ScrollTrigger.update();
-      setNavbarScrolled(scroll > 36);
-    };
-    lenis.on('scroll', onLenisScroll);
+    let cleanupScroll: () => void = () => {};
 
-    const tick = (time: number) => {
-      lenis.raf(time * 1000);
-    };
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
+    if (isMobileTouch) {
+      // Mobile: pure native touch scrolling — zero Lenis interception or duplicate rAF loops
+      lenisRef.current = null;
+      const onNativeScroll = () => {
+        ScrollTrigger.update();
+        setNavbarScrolled(window.scrollY > 36);
+      };
+      window.addEventListener('scroll', onNativeScroll, { passive: true });
+      cleanupScroll = () => {
+        window.removeEventListener('scroll', onNativeScroll);
+      };
+    } else {
+      // Desktop: keep existing Lenis smooth wheel scrolling unchanged
+      const lenis = new Lenis({
+        duration: reducedMotion ? 0.1 : 1.45,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: !reducedMotion,
+        wheelMultiplier: 0.8,
+        touchMultiplier: 1.1,
+      });
+      lenisRef.current = lenis;
 
-    const sectionIds = ['home', 'products', 'racing', 'story', 'experiences', 'about'];
+      const onLenisScroll = ({ scroll }: { scroll: number }) => {
+        ScrollTrigger.update();
+        setNavbarScrolled(scroll > 36);
+      };
+      lenis.on('scroll', onLenisScroll);
+
+      const tick = (time: number) => {
+        lenis.raf(time * 1000);
+      };
+      gsap.ticker.add(tick);
+      gsap.ticker.lagSmoothing(0);
+
+      cleanupScroll = () => {
+        gsap.ticker.remove(tick);
+        lenis.destroy();
+        lenisRef.current = null;
+      };
+    }
+
+    const sectionIds = ['home', 'showcase', 'products', 'racing', 'story', 'experiences', 'about'];
     const sectionTriggers = sectionIds.map((id) =>
       ScrollTrigger.create({
         trigger: `#${id}`,
@@ -104,6 +130,11 @@ function AppContent() {
       })
     );
 
+    const onWindowLoad = () => ScrollTrigger.refresh();
+    window.addEventListener('load', onWindowLoad, { once: true });
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => ScrollTrigger.refresh());
+    }
     const refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 500);
 
     // Smooth cinematic scroll-linked transition: 3D Orbital Hero -> F1 Racing
@@ -141,11 +172,11 @@ function AppContent() {
 
     return () => {
       window.clearTimeout(refreshTimer);
+      window.removeEventListener('load', onWindowLoad);
       heroExitTween?.kill();
       racingEnterTween?.kill();
       sectionTriggers.forEach((t) => t.kill());
-      gsap.ticker.remove(tick);
-      lenis.destroy();
+      cleanupScroll();
     };
   }, [reducedMotion]);
 
@@ -190,6 +221,7 @@ function AppContent() {
       </a>
 
       <CustomCursor reducedMotion={reducedMotion} />
+      <ScrollDebugHUD activeSection={activeNav} orbitProductId={frontOrbitProductId} />
       <div className="film-grain pointer-events-none fixed inset-0 z-30 opacity-60" />
 
       <Navbar

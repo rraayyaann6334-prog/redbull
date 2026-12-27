@@ -59,10 +59,22 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ reducedMotion }) => {
     video.addEventListener('seeked', handleSeeked);
     video.addEventListener('error', handleError);
 
+    let stableWidth = window.innerWidth;
+    let stableHeight = window.innerHeight;
+
+    const handleResize = () => {
+      // Ignore mobile browser address bar vertical resize jitter; only update on width/orientation change
+      if (Math.abs(window.innerWidth - stableWidth) > 20) {
+        stableWidth = window.innerWidth;
+        stableHeight = window.innerHeight;
+      }
+      updateTargetFromScroll();
+    };
+
     const updateTargetFromScroll = () => {
       if (duration <= 0) return;
       const rect = container.getBoundingClientRect();
-      const scrollable = Math.max(1, container.offsetHeight - window.innerHeight);
+      const scrollable = Math.max(1, container.offsetHeight - stableHeight);
       const rawProgress = -rect.top / scrollable;
       targetTime = Math.max(0, Math.min(1, rawProgress)) * duration;
     };
@@ -108,13 +120,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ reducedMotion }) => {
 
     rafId = window.requestAnimationFrame(tick);
     window.addEventListener('scroll', updateTargetFromScroll, { passive: true });
-    window.addEventListener('resize', updateTargetFromScroll, { passive: true });
+    window.addEventListener('resize', handleResize, { passive: true });
 
     return () => {
       observer.disconnect();
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', updateTargetFromScroll);
-      window.removeEventListener('resize', updateTargetFromScroll);
+      window.removeEventListener('resize', handleResize);
       video.removeEventListener('loadedmetadata', handleLoadedMetadata);
       video.removeEventListener('seeked', handleSeeked);
       video.removeEventListener('error', handleError);
