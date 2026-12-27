@@ -32,6 +32,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ reducedMotion }) => {
     let duration = 0;
     let isSeeking = false;
     let lastSeekTime = -1;
+    let isInView = true;
 
     const handleLoadedMetadata = () => {
       duration = Number.isFinite(video.duration) ? video.duration : 0;
@@ -67,6 +68,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ reducedMotion }) => {
     };
 
     const tick = (now: number) => {
+      if (!isInView) {
+        rafId = 0;
+        return;
+      }
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
       lastTs = now;
 
@@ -88,12 +93,26 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ reducedMotion }) => {
       rafId = window.requestAnimationFrame(tick);
     };
 
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries[0]?.isIntersecting ?? true;
+        isInView = visible;
+        if (visible && !rafId) {
+          lastTs = performance.now();
+          rafId = window.requestAnimationFrame(tick);
+        }
+      },
+      { rootMargin: '100px 0px' }
+    );
+    observer.observe(container);
+
     rafId = window.requestAnimationFrame(tick);
     window.addEventListener('scroll', updateTargetFromScroll, { passive: true });
     window.addEventListener('resize', updateTargetFromScroll, { passive: true });
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      observer.disconnect();
+      if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', updateTargetFromScroll);
       window.removeEventListener('resize', updateTargetFromScroll);
       video.removeEventListener('loadedmetadata', handleLoadedMetadata);
@@ -113,7 +132,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ reducedMotion }) => {
           'radial-gradient(ellipse 85% 95% at 50% 48%, #051b55 0%, #02103e 58%, #000d38 100%)',
       }}
     >
-      <div className="sticky top-0 flex h-screen w-full items-center justify-center overflow-hidden pt-[68px] sm:pt-[76px] lg:pt-0">
+      <div className="sticky top-0 flex h-[100svh] w-full items-center justify-center overflow-hidden pt-[68px] sm:pt-[76px] lg:pt-0">
         <div className="relative mx-auto aspect-[16/9] w-full max-w-[calc(100svh*16/9)] bg-[#010f40]">
           {reducedMotion || videoFailed ? (
             <img

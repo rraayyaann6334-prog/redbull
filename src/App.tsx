@@ -28,6 +28,7 @@ const RacingPage = lazy(() =>
 );
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 function AppContent() {
   const { lastAddedLabel, setDrawerOpen: setCartOpen } = useCart();

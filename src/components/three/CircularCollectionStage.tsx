@@ -813,13 +813,14 @@ const OrbitAndInspectScene: React.FC<Omit<CircularCollectionStageProps, 'isVisib
         </group>
       )}
 
-      {/* Disable heavy multisampled EffectComposer/Bloom on mobile GPUs for silky 60 FPS */}
-      {!isMobile && (
-        <EffectComposer multisampling={4}>
-          <Bloom mipmapBlur intensity={0.08} luminanceThreshold={1.05} luminanceSmoothing={0.25} />
-          <Vignette offset={0.28} darkness={0.36} />
-        </EffectComposer>
-      )}
+      {/* Disable heavy multisampled EffectComposer/Bloom on mobile/touch GPUs for silky 60 FPS */}
+      {!isMobile &&
+        !(typeof window !== 'undefined' && (window.innerWidth < 768 || window.matchMedia?.('(pointer: coarse)').matches)) && (
+          <EffectComposer multisampling={4}>
+            <Bloom mipmapBlur intensity={0.08} luminanceThreshold={1.05} luminanceSmoothing={0.25} />
+            <Vignette offset={0.28} darkness={0.36} />
+          </EffectComposer>
+        )}
     </>
   );
 };
@@ -836,10 +837,10 @@ export const CircularCollectionStage: React.FC<CircularCollectionStageProps> = (
     <Canvas
       frameloop={isVisible ? 'always' : 'demand'}
       shadows={!isMobileViewport}
-      dpr={isMobileViewport ? [1, 1.35] : [1, 2.5]}
+      dpr={isMobileViewport ? [1, 1.25] : [1, 2.5]}
       camera={{ position: [0, 1.56, 7.45], fov: 32, near: 0.1, far: 35 }}
       gl={{
-        antialias: true,
+        antialias: !isMobileViewport,
         powerPreference: 'high-performance',
         toneMapping: THREE.ACESFilmicToneMapping,
         toneMappingExposure: 1.12,
