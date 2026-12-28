@@ -144,8 +144,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ reducedMotion }) => {
           'radial-gradient(ellipse 85% 95% at 50% 48%, #051b55 0%, #02103e 58%, #000d38 100%)',
       }}
     >
-      <div className="sticky top-0 flex h-[100svh] w-full items-center justify-center overflow-hidden pt-[68px] sm:pt-[76px] lg:pt-0">
-        <div className="relative mx-auto aspect-[16/9] w-full max-w-[calc(100svh*16/9)] bg-[#010f40]">
+      <div className="sticky top-0 flex h-[100svh] w-full items-center justify-center overflow-hidden">
+        <div className="relative h-full w-full bg-[#010f40]">
           {reducedMotion || videoFailed ? (
             <img
               src={HERO_POSTER_SRC}
@@ -156,7 +156,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ reducedMotion }) => {
               fetchPriority="high"
               decoding="sync"
               draggable={false}
-              className="block h-full w-full select-none object-contain object-center"
+              className="block h-full w-full select-none object-cover object-center"
             />
           ) : (
             <video
@@ -172,7 +172,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ reducedMotion }) => {
               disableRemotePlayback
               controlsList="nodownload noplaybackrate noremoteplayback"
               aria-label="Red Bull Energy Drink scroll-controlled 15-second product animation"
-              className="block h-full w-full select-none bg-[#010f40] object-contain object-center will-change-transform"
+              className="block h-full w-full select-none bg-[#010f40] object-cover object-center will-change-transform"
               style={{ transform: 'translateZ(0)' }}
             />
           )}
